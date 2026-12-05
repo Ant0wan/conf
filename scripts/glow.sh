@@ -1,19 +1,12 @@
 #!/bin/sh
-if [ -f /etc/fedora-release ]; then
-	echo '[charm]
-	name=Charm
-	baseurl=https://repo.charm.sh/yum/
-	enabled=1
-	gpgcheck=1
-	gpgkey=https://repo.charm.sh/yum/gpg.key' | sudo tee /etc/yum.repos.d/charm.repo
-	sudo yum install glow
-elif [ -f /etc/lsb-release ] || [ -f /etc/os-release ] ; then
-	sudo mkdir -p /etc/apt/keyrings
-	curl -fsSL https://repo.charm.sh/apt/gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/charm.gpg
-	echo "deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *" | sudo tee /etc/apt/sources.list.d/charm.list
-	sudo apt update && sudo apt install glow
-else
-  echo "Unsupported distribution. This script only supports Fedora and Ubuntu."
-  exit 1
-fi
-echo "Glow has been successfully installed."
+set -o errexit
+REPO="charmbracelet/glow"
+VERSION=$(curl -s "https://api.github.com/repos/${REPO}/releases/latest" | jq -r '.tag_name' | tr -d 'v')
+ARCH="$(uname -m | sed 's/aarch64/arm64/')"
+OS="$(uname -s)"
+TARGET="glow_${VERSION}_${OS}_${ARCH}.tar.gz"
+TMP="/tmp/glow"
+mkdir -p "$TMP"
+curl -sL "https://github.com/${REPO}/releases/download/v${VERSION}/${TARGET}" -o "${TMP}/${TARGET}"
+sudo tar -xzf "${TMP}/${TARGET}" -C "$TMP" --strip-components=1 "glow_${VERSION}_${OS}_${ARCH}/glow"
+sudo install "$TMP/glow" /usr/local/bin/
