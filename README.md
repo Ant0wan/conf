@@ -1,5 +1,16 @@
 #### Install
 
+NixOS (flake: system + Home Manager):
+```shell
+cp /etc/nixos/hardware-configuration.nix hosts/nixos/ && git add hosts/nixos/hardware-configuration.nix
+sudo nixos-rebuild switch --flake .#nixos
+```
+Any other distro (Nix + flakes installed):
+```shell
+nix run home-manager -- switch --flake .#antoine
+```
+The git signing key goes in `~/.config/git/local` (`[user] signingkey = ...`).
+
 #### FDN (French Data Network) - an Open Recursive DNS to avoid Internet censorship
 ```shell
     ns0.fdn.fr : 80.67.169.12 or 2001:910:800::12 (DNSSEC validation)

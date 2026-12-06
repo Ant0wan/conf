@@ -69,32 +69,20 @@
   users.users.antoine = {
     isNormalUser = true;
     description = "Antoine";
-    extraGroups = [ "networkmanager" "wheel" ];
-    packages = with pkgs; [
-      # Basic tools
-      vim
-      git
-
-      # Development tools 
-      gcc
-      gnumake
-      clang-tools
-      trivy 
-      kubectl
-
-      # Office work
-      xournalpp
-    #  thunderbird
-
-      # Privacy
-      protonvpn-gui
-      wireguard-tools  # Required for protonvpn
-      bitwarden-cli
-    ];
+    extraGroups = [ "networkmanager" "wheel" "docker" ];
+    shell = pkgs.bashInteractive;
   };
 
   # Install firefox.
   programs.firefox.enable = true;
+
+  # Replaces scripts/docker.sh, scripts/mullvad.sh, scripts/tor.sh
+  virtualisation.docker.enable = true;
+  services.mullvad-vpn.enable = true;
+  services.tor.enable = true;
+
+  # Flakes
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
@@ -102,8 +90,9 @@
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = with pkgs; [
-    #vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-  #  wget
+    vim
+    git
+    wireguard-tools
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
