@@ -69,7 +69,7 @@ in
     cilium-cli
     hubble
     cmctl
-    crictl
+    cri-tools
     falcoctl
 
     # Containers / security
@@ -113,9 +113,11 @@ in
     '';
   };
 
-  home.file = lib.mapAttrs'
+  home.file = (lib.mapAttrs'
     (name: _: lib.nameValuePair ".bashrc.d/${name}" { source = ../bashrc.d/${name}; })
-    fragments;
+    fragments) // {
+    ".claude/CLAUDE.md".source = ../claude/CLAUDE.md;
+  };
 
   programs.oh-my-posh = {
     enable = true;
@@ -157,7 +159,6 @@ in
   # Claude Code. Only CLAUDE.md is managed: Claude Code rewrites settings.json
   # itself, which a read-only store symlink would break. settings.json is
   # seeded once instead.
-  home.file.".claude/CLAUDE.md".source = ../claude/CLAUDE.md;
   home.activation.claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if [ ! -e "$HOME/.claude/settings.json" ]; then
       install -Dm644 ${../claude/settings.json} "$HOME/.claude/settings.json"
