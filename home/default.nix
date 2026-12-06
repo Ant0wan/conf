@@ -54,7 +54,7 @@ in
     tfswitch
     tflint
     terraform-docs
-    pulumi-bin
+    pulumi
     vault
 
     # Kubernetes
